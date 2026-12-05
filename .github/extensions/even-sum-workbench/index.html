@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>1~10 짝수 합</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        background: #111827;
+        color: #f9fafb;
+      }
+
+      main {
+        width: min(480px, calc(100% - 48px));
+        padding: 32px;
+        border: 1px solid #374151;
+        border-radius: 16px;
+        background: #1f2937;
+        box-shadow: 0 16px 40px rgb(0 0 0 / 25%);
+      }
+
+      h1 {
+        margin-top: 0;
+        font-size: 24px;
+      }
+
+      .numbers {
+        display: flex;
+        gap: 10px;
+        margin: 24px 0;
+      }
+
+      .number {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #2563eb;
+        font-weight: 700;
+      }
+
+      .result {
+        font-size: 20px;
+      }
+
+      .result strong {
+        color: #93c5fd;
+        font-size: 40px;
+      }
+
+      button {
+        margin-top: 24px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      button:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 3px;
+      }
+
+      [aria-live] {
+        min-height: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>1부터 10까지 짝수의 합</h1>
+      <div class="numbers" id="numbers" aria-label="짝수 목록"></div>
+      <div class="result">합계: <strong id="total">-</strong></div>
+      <button id="calculate" type="button">다시 계산</button>
+      <p id="status" aria-live="polite"></p>
+    </main>
+
+    <script>
+      async function calculate() {
+        const status = document.querySelector("#status");
+        status.textContent = "";
+
+        try {
+          const response = await fetch("/api/result");
+          if (!response.ok) {
+            throw new Error("Calculation failed.");
+          }
+
+          const result = await response.json();
+          const numbers = document.querySelector("#numbers");
+          numbers.replaceChildren(
+            ...result.numbers.map((number) => {
+              const item = document.createElement("span");
+              item.className = "number";
+              item.textContent = number;
+              return item;
+            }),
+          );
+          document.querySelector("#total").textContent = result.total;
+          status.textContent = "계산이 완료되었습니다.";
+        } catch (error) {
+          status.textContent = "계산에 실패했습니다.";
+        }
+      }
+
+      document.querySelector("#calculate").addEventListener("click", calculate);
+      calculate();
+    </script>
+  </body>
+</html>
